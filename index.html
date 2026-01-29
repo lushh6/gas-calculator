@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="format-detection" content="telephone=no">
+  <title>海油长协价格计算器</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #e6f7ff 0%, #f0f9ff 100%);
+      padding: 15px;
+      min-height: 100vh;
+      color: #333;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      padding: 20px;
+    }
+    .header {
+      text-align: center;
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 22px;
+      color: #1a73e8;
+      font-weight: 600;
+      margin: 8px 0;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    .input-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #1a365d;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+    }
+    label::before {
+      content: "•";
+      color: #1a73e8;
+      margin-right: 6px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 18px;
+      background: #f8fafc;
+      transition: all 0.3s;
+      margin-top: 4px;
+    }
+    input:focus {
+      border-color: #1a73e8;
+      outline: none;
+      background: white;
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.1);
+    }
+    .section-title {
+      background: #e3f2fd;
+      color: #1565c0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      margin: 25px 0 15px;
+      font-size: 16px;
+    }
+    .result-card {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border-left: 3px solid #1a73e8;
+    }
+    .result-name {
+      font-size: 15px;
+      color: #1a365d;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .result-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #d32f2f;
+      text-align: center;
+      letter-spacing: 1px;
+      min-height: 40px;
+    }
+    .formula-tip {
+      background: #f8fdff;
+      border: 1px dashed #90caf9;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #546e7a;
+      line-height: 1.4;
+    }
+    .tip-box {
+      background: #fff8e1;
+      border-left: 3px solid #ffc107;
+      padding: 12px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 20px;
+      font-size: 13px;
+      color: #5d4037;
+    }
+    .highlight { color: #d32f2f; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⛽ 海油长协价格计算器</h1>
+      <div class="subtitle">输入参数 → 实时计算4类合同价格</div>
+    </div>
+
+    <!-- 输入区 -->
+    <div class="input-group">
+      <label>JCC（美元/桶）</label>
+      <input type="number" id="jcc" placeholder="例：12.5" oninput="calc()" step="0.01">
+    </div>
+    <div class="input-group">
+      <label>Brent（美元/桶）</label>
+      <input type="number" id="brent" placeholder="例：85.5" oninput="calc()" step="0.01">
+    </div>
+    <div class="input-group">
+      <label>HH（美元/百万英热）</label>
+      <input type="number" id="hh" placeholder="例：3.2" oninput="calc()" step="0.01">
+    </div>
+    <div class="input-group">
+      <label>汇率（USD/CNY）</label>
+      <input type="number" id="fx" placeholder="例：7.25" oninput="calc()" step="0.0001">
+    </div>
+
+    <!-- 浙能贸易 -->
+    <div class="section-title">🔵 浙能贸易长协价</div>
+    <div class="result-card">
+      <div class="result-name">31:6油气联动（元/方）</div>
+      <div class="result-value" id="price_znmy">0.0000</div>
+      <div class="formula-tip">公式：1.09×(0.9422×0.039×(13.5%×JCC+0.575)/1.055056×汇率)×31/37 + 1.09×(0.9422×(1.237×HH+6.5)×0.039/1.055056×汇率)×6/37 + 0.18</div>
+    </div>
+
+    <!-- 浙能燃气 -->
+    <div class="section-title">🟢 浙能燃气长协价</div>
+    <div class="result-card">
+      <div class="result-name">纯JCC联动（元/方）</div>
+      <div class="result-value" id="price_znranqi">0.0000</div>
+      <div class="formula-tip">公式：1.09×(0.9422×0.039×(13.5%×JCC+0.575)/1.055056×汇率) + 0.18</div>
+    </div>
+
+    <!-- 直供三七开 -->
+    <div class="section-title">🟠 直供三七开长协价</div>
+    <div class="result-card">
+      <div class="result-name">70%油+30%现（元/方）</div>
+      <div class="result-value" id="price_zg37">0.0000</div>
+      <div class="formula-tip">公式：1.09×(0.9422×0.039×(13.5%×Brent+0.575)/1.055056×汇率)×0.7 + 1.09×(0.9422×(1.237×HH+6.5)×0.039/1.055056×汇率)×0.3 + 0.18</div>
+    </div>
+
+    <!-- 直供纯油 -->
+    <div class="section-title">🔴 直供纯油长协价</div>
+    <div class="result-card">
+      <div class="result-name">100% Brent联动（元/方）</div>
+      <div class="result-value" id="price_zgchunyou">0.0000</div>
+      <div class="formula-tip">公式：1.09×(0.9422×0.039×(13.5%×Brent+0.575)/1.055056×汇率) + 0.18</div>
+    </div>
+
+    <!-- 使用提示 -->
+    <div class="tip-box">
+      💡 <span class="highlight">使用指南</span><br>
+      1️⃣ 微信扫码打开 → 输入4个参数<br>
+      2️⃣ 结果实时刷新（保留4位小数）<br>
+      3️⃣ 点右上角「···」→「添加到桌面」→ 像APP一样使用！<br>
+      ⚠️ 公式系数已按合同约定固化，输入市场参数即可
+    </div>
+  </div>
+
+  <script>
+    function calc() {
+      // 获取输入值，空值处理为0
+      const jcc = parseFloat(document.getElementById('jcc').value) || 0;
+      const brent = parseFloat(document.getElementById('brent').value) || 0;
+      const hh = parseFloat(document.getElementById('hh').value) || 0;
+      const fx = parseFloat(document.getElementById('fx').value) || 1;
+      
+      // 常量定义（提高可读性）
+      const A = 1.09;
+      const B = 0.9422;
+      const C = 0.039;
+      const D = 0.135; // 13.5%
+      const E = 0.575;
+      const F = 1.055056;
+      const G = 1.237;
+      const H = 6.5;
+      
+      // 1. 浙能贸易长协价（31:6油气联动）
+      let part1_znmy = A * (B * C * (D * jcc + E) / F * fx) * (31/37);
+      let part2_znmy = A * (B * (G * hh + H) * C / F * fx) * (6/37);
+      let price_znmy = part1_znmy + part2_znmy + 0.18;
+      
+      // 2. 浙能燃气长协价（纯JCC联动）
+      let price_znranqi = A * (B * C * (D * jcc + E) / F * fx) + 0.18;
+      
+      // 3. 直供三七开长协价（70%油+30%现）
+      let part1_zg37 = A * (B * C * (D * brent + E) / F * fx) * 0.7;
+      let part2_zg37 = A * (B * (G * hh + H) * C / F * fx) * 0.3;
+      let price_zg37 = part1_zg37 + part2_zg37 + 0.18;
+      
+      // 4. 直供纯油长协价（100% Brent联动）
+      let price_zgchunyou = A * (B * C * (D * brent + E) / F * fx) + 0.18;
+      
+      // 更新显示（保留4位小数，无效输入显示0.0000）
+      document.getElementById('price_znmy').innerText = (jcc>0 && fx>0 && hh>0) ? price_znmy.toFixed(4) : '0.0000';
+      document.getElementById('price_znranqi').innerText = (jcc>0 && fx>0) ? price_znranqi.toFixed(4) : '0.0000';
+      document.getElementById('price_zg37').innerText = (brent>0 && fx>0 && hh>0) ? price_zg37.toFixed(4) : '0.0000';
+      document.getElementById('price_zgchunyou').innerText = (brent>0 && fx>0) ? price_zgchunyou.toFixed(4) : '0.0000';
+    }
+    
+    // 页面加载时尝试计算（避免空白）
+    window.onload = calc;
+  </script>
+</body>
+</html>
